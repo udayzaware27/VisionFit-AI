@@ -184,3 +184,13 @@ site/
 .streamlit/secrets.toml
 celerybeat-schedule*
 celerybeat.pid
+
+# Next.js frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.vercel/
+frontend/coverage/
+frontend/*.tsbuildinfo
+frontend/.env*
+!frontend/.env.example
