@@ -194,3 +194,12 @@ frontend/coverage/
 frontend/*.tsbuildinfo
 frontend/.env*
 !frontend/.env.example
+
+# Frontend starter and generated files
+frontend/README.md
+frontend/AGENTS.md
+frontend/public/file.svg
+frontend/public/globe.svg
+frontend/public/next.svg
+frontend/public/vercel.svg
+frontend/public/window.svg
