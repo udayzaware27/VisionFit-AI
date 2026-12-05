@@ -203,3 +203,4 @@ frontend/public/globe.svg
 frontend/public/next.svg
 frontend/public/vercel.svg
 frontend/public/window.svg
+frontend/next-env.d.ts
