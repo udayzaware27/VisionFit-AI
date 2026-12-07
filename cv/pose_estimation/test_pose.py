@@ -48,6 +48,7 @@ def main(video_path=None):
     cap = cv2.VideoCapture(str(video_path))
 
     if not cap.isOpened():
+        cap.release()
         raise RuntimeError(f"Could not open video: {video_path}")
 
     fps = cap.get(cv2.CAP_PROP_FPS)
