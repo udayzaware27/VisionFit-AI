@@ -91,6 +91,7 @@ coverage/
 *.engine
 *.tflite
 *.h5
+*.task
 
 # ------------------------------
 # Datasets and private data
