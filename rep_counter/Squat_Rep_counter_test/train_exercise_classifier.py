@@ -6,9 +6,10 @@ from pathlib import Path
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GroupShuffleSplit
 from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DATA_DIR = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit")
-MODEL_DIR = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\models")
+DATA_DIR = PROJECT_ROOT / "dataset" / "mmfit"
+MODEL_DIR = PROJECT_ROOT / "models"
 
 INPUT_FILE = DATA_DIR / "exercise_ml_dataset.csv"
 MODEL_FILE = MODEL_DIR / "exercise_classifier.pkl"

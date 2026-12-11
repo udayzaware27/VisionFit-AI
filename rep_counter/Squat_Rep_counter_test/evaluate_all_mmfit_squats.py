@@ -3,11 +3,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 # 1. CONFIGURATION
 
 # Replace with the parent folder containing w00, w01, w02, etc.
-DATASET_DIR = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit")
+DATASET_DIR = PROJECT_ROOT / "dataset" / "mmfit"
 
 SQUAT_THRESHOLD = 120
 STANDING_THRESHOLD = 155

@@ -1,8 +1,9 @@
 
 from pathlib import Path
 import numpy as np
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-folder = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit\w02")
+folder = PROJECT_ROOT / "dataset" / "mmfit" / "w02"
 pose = np.load(folder / "w02_pose_3d.npy", allow_pickle=False)
 
 # Inspect the three streams without assuming their meanings.

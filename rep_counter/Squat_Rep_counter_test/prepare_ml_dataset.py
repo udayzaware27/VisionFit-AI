@@ -1,8 +1,9 @@
 
 import pandas as pd
 from pathlib import Path
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DATA_DIR = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit")
+DATA_DIR = PROJECT_ROOT / "dataset" / "mmfit"
 
 INPUT_FILE = DATA_DIR / "exercise_feature_by_set.csv"
 OUTPUT_FILE = DATA_DIR / "exercise_ml_dataset.csv"

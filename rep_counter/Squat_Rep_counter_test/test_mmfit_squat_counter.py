@@ -3,11 +3,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 # 1. LOAD MM-FIT DATA
 
-DATA_DIR = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit\w02")
+DATA_DIR = PROJECT_ROOT / "dataset" / "mmfit" / "w02"
 
 pose = np.load(DATA_DIR / "w02_pose_3d.npy", allow_pickle=False)
 

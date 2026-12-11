@@ -5,8 +5,9 @@ from pathlib import Path
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GroupKFold, cross_validate
 from sklearn.metrics import make_scorer, f1_score
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DATA_DIR = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit")
+DATA_DIR = PROJECT_ROOT / "dataset" / "mmfit"
 
 INPUT_FILE = DATA_DIR / "exercise_ml_dataset.csv"
 
