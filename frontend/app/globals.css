@@ -1229,3 +1229,878 @@ a:focus-visible {
     min-height: 51px;
   }
 }
+
+
+
+/* =========================================
+   VISIONFIT-AI DASHBOARD
+========================================= */
+
+.dashboard-page {
+  --dash-bg: #050d0a;
+  --dash-card: rgba(12, 25, 19, 0.95);
+  --dash-border: rgba(165, 245, 29, 0.3);
+  --dash-lime: #a5f51d;
+  --dash-cyan: #00e5e5;
+
+  display: flex;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(27, 73, 40, 0.2), transparent 40%),
+    var(--dash-bg);
+  color: #f5f7f6;
+}
+
+/* SIDEBAR */
+
+.dashboard-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: 245px;
+  height: 100vh;
+  padding: 26px 18px;
+  border-right: 1px solid rgba(165, 245, 29, 0.17);
+  background: rgba(4, 13, 9, 0.97);
+}
+
+.dashboard-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 112px;
+  margin-bottom: 35px;
+}
+
+.dashboard-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dashboard-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-nav-link,
+.dashboard-logout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 49px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: #aab7ae;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.dashboard-nav-link svg,
+.dashboard-logout svg {
+  width: 19px;
+  height: 19px;
+}
+
+.dashboard-nav-link:hover,
+.dashboard-logout:hover {
+  color: var(--dash-lime);
+  background: rgba(165, 245, 29, 0.07);
+}
+
+.dashboard-nav-link.active {
+  color: var(--dash-lime);
+  border-color: rgba(165, 245, 29, 0.35);
+  background: rgba(165, 245, 29, 0.1);
+  box-shadow: inset 3px 0 var(--dash-lime);
+}
+
+.dashboard-logout {
+  margin-top: auto;
+}
+
+/* MAIN LAYOUT */
+
+.dashboard-main {
+  width: calc(100% - 245px);
+  max-width: 1700px;
+  margin-left: 245px;
+  padding: 30px clamp(22px, 3vw, 48px);
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.dashboard-welcome h1 {
+  margin: 0;
+  font-size: clamp(23px, 2.1vw, 31px);
+  font-weight: 750;
+  letter-spacing: -0.8px;
+}
+
+.dashboard-welcome h1 span {
+  font-size: 23px;
+}
+
+.dashboard-welcome p {
+  margin: 8px 0 0;
+  color: #9eaaa2;
+  font-size: 14px;
+}
+
+.dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.notification-wrapper {
+  position: relative;
+}
+
+.notification-button,
+.dashboard-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(165, 245, 29, 0.27);
+  border-radius: 50%;
+  background: #101c15;
+  color: var(--dash-lime);
+  cursor: pointer;
+}
+
+.notification-button svg,
+.dashboard-avatar svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dashboard-avatar {
+  overflow: hidden;
+  border: 2px solid var(--dash-lime);
+}
+
+.dashboard-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.notification-dropdown {
+  position: absolute;
+  top: 54px;
+  right: 0;
+  z-index: 20;
+  width: 230px;
+  padding: 17px;
+  border: 1px solid var(--dash-border);
+  border-radius: 12px;
+  background: #101b14;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.notification-dropdown strong {
+  font-size: 14px;
+}
+
+.notification-dropdown p {
+  margin: 10px 0 0;
+  color: #aab7ae;
+  font-size: 12px;
+}
+
+/* STATISTICS */
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 22px;
+}
+
+.dashboard-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+  min-height: 105px;
+  padding: 18px;
+  border: 1px solid var(--dash-border);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(19, 38, 26, 0.95), rgba(8, 19, 13, 0.95));
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.dashboard-stat-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--dash-lime);
+}
+
+.stat-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 47px;
+  height: 47px;
+  border-radius: 13px;
+  background: rgba(165, 245, 29, 0.11);
+  color: var(--dash-lime);
+}
+
+.stat-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.dashboard-stat-card.cyan .stat-icon {
+  color: var(--dash-cyan);
+  background: rgba(0, 229, 229, 0.1);
+}
+
+.dashboard-stat-card.green .stat-icon {
+  color: #6cf3a5;
+  background: rgba(108, 243, 165, 0.1);
+}
+
+.dashboard-stat-card.orange .stat-icon {
+  color: #ffae53;
+  background: rgba(255, 174, 83, 0.1);
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.stat-content span {
+  color: #aab7ae;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stat-content strong {
+  font-size: clamp(20px, 2vw, 27px);
+  line-height: 1;
+}
+
+/* FEATURE SECTION */
+
+.dashboard-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(250px, 0.85fr);
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.workout-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 230px;
+  overflow: hidden;
+  padding: 30px;
+  border: 1px solid rgba(165, 245, 29, 0.5);
+  border-radius: 17px;
+  background:
+    linear-gradient(90deg, rgba(4, 17, 10, 0.99) 0%, rgba(4, 17, 10, 0.88) 45%, rgba(4, 17, 10, 0.12) 100%),
+    url("/assets/login-background.png") center 38% / cover no-repeat;
+}
+
+.workout-banner::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgba(3, 12, 7, 0.35), transparent);
+  content: "";
+}
+
+.workout-banner-content {
+  position: relative;
+  z-index: 2;
+}
+
+.workout-banner h2 {
+  margin: 0 0 11px;
+  color: #fff;
+  font-size: clamp(22px, 2vw, 29px);
+  font-weight: 750;
+}
+
+.workout-banner p {
+  margin: 0 0 22px;
+  color: #c0ccc3;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.choose-exercise-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 43px;
+  padding: 0 18px;
+  border-radius: 9px;
+  background: var(--dash-lime);
+  color: #091006;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.choose-exercise-button:hover {
+  background: #c0ff55;
+  transform: translateY(-2px);
+}
+
+.choose-exercise-button svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ATHLETE IMAGE POSITION */
+
+.workout-banner-athlete {
+  position: absolute;
+  top: -5%;
+  right: 7%;
+  width: 52%;
+  height: 110%;
+  transform: translate(-5%, -5%);
+  background: url("/assets/athlete.png") center bottom / contain no-repeat;
+  pointer-events: none;
+}
+
+.dashboard-side-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.dashboard-info-card {
+  flex: 1;
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid var(--dash-border);
+  border-radius: 15px;
+  background: var(--dash-card);
+}
+
+.dashboard-info-card h3 {
+  margin: 0 0 17px;
+  color: #e8eee9;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dashboard-info-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--dash-lime);
+}
+
+.dashboard-info-row > svg {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+}
+
+.dashboard-info-row span {
+  overflow: hidden;
+  color: #d8e1da;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edit-goal-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(165, 245, 29, 0.1);
+  color: var(--dash-lime);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.edit-goal-button svg {
+  width: 13px;
+  height: 13px;
+}
+
+.goal-editor {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.goal-editor select {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--dash-border);
+  border-radius: 7px;
+  background: #08130c;
+  color: #fff;
+  font-size: 11px;
+}
+
+.goal-editor button {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--dash-lime);
+  color: #091006;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.suggestion-row {
+  text-decoration: none;
+}
+
+.suggestion-arrow {
+  margin-left: auto;
+  color: #9eaaa2;
+}
+
+/* ANALYTICS */
+
+.dashboard-analytics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard-chart {
+  min-width: 0;
+  min-height: 220px;
+  padding: 18px;
+  border: 1px solid var(--dash-border);
+  border-radius: 15px;
+  background: var(--dash-card);
+}
+
+.chart-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.chart-heading > svg {
+  width: 19px;
+  height: 19px;
+  color: var(--dash-lime);
+}
+
+.chart-heading h3 {
+  margin: 0;
+  color: #e8eee9;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chart-current-score {
+  margin-left: auto;
+  color: var(--dash-lime);
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.activity-chart,
+.form-chart {
+  display: flex;
+  height: 160px;
+  gap: 12px;
+}
+
+.activity-y-axis,
+.form-y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  color: #829087;
+  font-size: 10px;
+}
+
+.activity-plot,
+.form-plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-grid-line,
+.form-grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed rgba(177, 197, 181, 0.13);
+}
+
+.activity-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  gap: 9px;
+}
+
+.activity-bar-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.activity-bar {
+  width: min(100%, 27px);
+  min-height: 4px;
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(180deg, #b8ff4a, #5eae16);
+  box-shadow: 0 0 13px rgba(165, 245, 29, 0.15);
+  transition: height 0.3s ease;
+}
+
+.activity-bar-column span,
+.form-x-axis span {
+  color: #89968d;
+  font-size: 10px;
+}
+
+.form-svg {
+  position: absolute;
+  inset: 0 0 20px;
+  width: 100%;
+  height: calc(100% - 20px);
+  overflow: visible;
+}
+
+.form-x-axis {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* FOOTER */
+
+.dashboard-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  padding: 12px 0 0;
+  border-top: 1px solid rgba(165, 245, 29, 0.12);
+  color: #849189;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* =========================================
+   DESKTOP: ONE-SCREEN DASHBOARD
+========================================= */
+
+@media (min-width: 801px) {
+  .dashboard-page {
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .dashboard-sidebar {
+    height: 100vh;
+    height: 100svh;
+  }
+
+  .dashboard-main {
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 0.85fr) auto;
+    gap: clamp(9px, 1.3vh, 16px);
+    padding-top: clamp(12px, 1.8vh, 23px);
+    padding-bottom: 9px;
+    overflow: hidden;
+  }
+
+  .dashboard-header,
+  .dashboard-stats,
+  .dashboard-feature-grid,
+  .dashboard-analytics,
+  .dashboard-footer {
+    min-height: 0;
+    margin: 0;
+  }
+
+  .dashboard-stats {
+    gap: 13px;
+  }
+
+  .dashboard-stat-card {
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .dashboard-feature-grid {
+    min-height: 0;
+  }
+
+  .workout-banner {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .dashboard-side-cards {
+    min-height: 0;
+  }
+
+  .dashboard-info-card {
+    min-height: 0;
+    padding: 15px;
+  }
+
+  .dashboard-analytics {
+    min-height: 0;
+  }
+
+  .dashboard-chart {
+    height: 100%;
+    min-height: 0;
+    padding: 13px;
+  }
+
+  .activity-chart,
+  .form-chart {
+    height: calc(100% - 42px);
+    min-height: 80px;
+  }
+
+  .dashboard-footer {
+    padding-top: 5px;
+  }
+
+  .workout-banner-athlete {
+    top: -5%;
+    right: 7%;
+    width: 52%;
+    height: 110%;
+    transform: translate(-5%, -5%);
+  }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1150px) {
+  .dashboard-sidebar {
+    width: 205px;
+  }
+
+  .dashboard-main {
+    width: calc(100% - 205px);
+    margin-left: 205px;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-feature-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.9fr);
+  }
+
+  .workout-banner {
+    padding: 22px;
+  }
+}
+
+/* =========================================
+   SMALLER SCREENS
+========================================= */
+
+@media (max-width: 800px) {
+  .dashboard-sidebar {
+    position: relative;
+    inset: auto;
+    width: 75px;
+    height: auto;
+    min-height: 100vh;
+    flex-shrink: 0;
+    padding: 15px 9px;
+  }
+
+  .dashboard-brand {
+    height: 65px;
+    margin-bottom: 25px;
+  }
+
+  .dashboard-nav-link,
+  .dashboard-logout {
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+  }
+
+  .dashboard-nav-link span,
+  .dashboard-logout span {
+    display: none;
+  }
+
+  .dashboard-nav-link svg,
+  .dashboard-logout svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .dashboard-main {
+    width: calc(100% - 75px);
+    margin-left: 0;
+    padding: 25px 17px;
+  }
+
+  .dashboard-feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-side-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-analytics {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard-sidebar {
+    width: 57px;
+    padding: 12px 6px;
+  }
+
+  .dashboard-main {
+    width: calc(100% - 57px);
+    padding: 22px 12px;
+  }
+
+  .dashboard-header {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .dashboard-welcome h1 {
+    font-size: 20px;
+  }
+
+  .dashboard-welcome p {
+    font-size: 11px;
+  }
+
+  .dashboard-header-actions {
+    gap: 7px;
+  }
+
+  .notification-button,
+  .dashboard-avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .dashboard-stats {
+    gap: 10px;
+  }
+
+  .dashboard-stat-card {
+    min-height: 88px;
+    gap: 9px;
+    padding: 12px 9px;
+  }
+
+  .stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .stat-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .stat-content span {
+    font-size: 10px;
+  }
+
+  .stat-content strong {
+    font-size: 19px;
+  }
+
+  .workout-banner {
+    min-height: 220px;
+    padding: 19px;
+  }
+
+  .workout-banner-athlete {
+    width: 55%;
+    opacity: 0.7;
+  }
+
+  .workout-banner h2 {
+    font-size: 21px;
+  }
+
+  .workout-banner p {
+    font-size: 11px;
+  }
+
+  .dashboard-side-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-chart {
+    padding: 15px;
+  }
+
+  .dashboard-footer {
+    font-size: 9px;
+  }
+}
