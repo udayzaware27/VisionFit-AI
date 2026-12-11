@@ -1,9 +1,10 @@
 
 from pathlib import Path
 from collections import Counter
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 # Change this path to your actual MM-Fit dataset folder.
-DATASET_DIR = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit")
+DATASET_DIR = PROJECT_ROOT / "dataset" / "mmfit"
 
 if not DATASET_DIR.exists():
     print("Dataset folder not found!")
