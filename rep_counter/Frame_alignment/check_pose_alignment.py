@@ -2,8 +2,9 @@
 from pathlib import Path
 import pandas as pd
 import numpy as np
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-folder = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit\w02")
+folder = PROJECT_ROOT / "dataset" / "mmfit" / "w02"
 
 labels = pd.read_csv(
     folder / "w02_labels.csv",

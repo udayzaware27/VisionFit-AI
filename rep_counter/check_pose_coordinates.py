@@ -1,8 +1,9 @@
 
 import numpy as np
 from pathlib import Path
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-DATA_DIR = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit")
+DATA_DIR = PROJECT_ROOT / "dataset" / "mmfit"
 
 pose_path = DATA_DIR / "w01" / "w01_pose_3d.npy"
 pose = np.load(pose_path)

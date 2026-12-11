@@ -3,8 +3,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-DATA_DIR = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit")
+DATA_DIR = PROJECT_ROOT / "dataset" / "mmfit"
 
 LOWER_THRESHOLD = 120
 UPPER_THRESHOLD = 155

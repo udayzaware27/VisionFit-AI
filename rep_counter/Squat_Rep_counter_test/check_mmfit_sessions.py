@@ -1,8 +1,9 @@
 
 from pathlib import Path
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 # Change this to the parent folder containing w02, w03, etc.
-DATASET_DIR = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit")
+DATASET_DIR = PROJECT_ROOT / "dataset" / "mmfit"
 
 print("Checking MM-Fit session folders...\n")
 
