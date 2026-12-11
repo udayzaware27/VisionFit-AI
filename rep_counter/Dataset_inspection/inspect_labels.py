@@ -1,8 +1,9 @@
 
 from pathlib import Path
 import pandas as pd
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-csv_path = Path(r"C:\Users\Krushna\Desktop\VisionFit-AI\dataset\mmfit\w02\w02_labels.csv")
+csv_path = PROJECT_ROOT / "dataset" / "mmfit" / "w02" / "w02_labels.csv"
 
 df = pd.read_csv(
     csv_path,
