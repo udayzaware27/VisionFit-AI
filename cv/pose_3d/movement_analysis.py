@@ -12,33 +12,33 @@ EXERCISE_FEATURES = {
         "right_knee_angle",
         "left_hip_angle",
         "right_hip_angle",
-        "hip_ankle_vertical_offset_2d"
+        "hip_ankle_vertical_offset_2d",
     ],
     "push_up": [
         "left_elbow_angle",
         "right_elbow_angle",
         "left_body_alignment_angle",
         "right_body_alignment_angle",
-        "body_alignment_deviation"
+        "body_alignment_deviation",
     ],
     "plank": [
         "left_body_alignment_angle",
         "right_body_alignment_angle",
-        "body_alignment_deviation"
+        "body_alignment_deviation",
     ],
     "lunge": [
         "left_knee_angle",
         "right_knee_angle",
         "left_hip_angle",
         "right_hip_angle",
-        "knee_angle_asymmetry"
+        "knee_angle_asymmetry",
     ],
     "jumping_jack": [
         "left_arm_elevation_angle",
         "right_arm_elevation_angle",
         "leg_separation_ratio",
-        "arm_separation_ratio"
-    ]
+        "arm_separation_ratio",
+    ],
 }
 
 
@@ -105,7 +105,7 @@ def get_angle(row, first, middle, last):
     return calculate_angle(
         get_point(row, first),
         get_point(row, middle),
-        get_point(row, last)
+        get_point(row, last),
     )
 
 
@@ -140,8 +140,31 @@ def calculate_alignment_deviation(shoulder, hip, ankle):
     return distance(hip, closest) / torso_length
 
 
+def calculate_visible_body_alignment(row):
+    deviations = []
+
+    for side in ("left", "right"):
+        shoulder = get_point(row, f"{side}_shoulder")
+        hip = get_point(row, f"{side}_hip")
+        ankle = get_point(row, f"{side}_ankle")
+
+        deviation = calculate_alignment_deviation(
+            shoulder, hip, ankle
+        )
+
+        if deviation is not None:
+            deviations.append(deviation)
+
+    if not deviations:
+        return None
+
+    return sum(deviations) / len(deviations)
+
+
 def calculate_features(row, exercise):
-    features = {name: None for name in EXERCISE_FEATURES[exercise]}
+    features = {
+        name: None for name in EXERCISE_FEATURES[exercise]
+    }
 
     if row.get("pose_detected", "").strip().lower() != "true":
         return features
@@ -150,23 +173,27 @@ def calculate_features(row, exercise):
         features["left_knee_angle"] = get_angle(
             row, "left_hip", "left_knee", "left_ankle"
         )
+
         features["right_knee_angle"] = get_angle(
             row, "right_hip", "right_knee", "right_ankle"
         )
+
         features["left_hip_angle"] = get_angle(
             row, "left_shoulder", "left_hip", "left_knee"
         )
+
         features["right_hip_angle"] = get_angle(
             row, "right_shoulder", "right_hip", "right_knee"
         )
 
         hip = midpoint(
             get_point(row, "left_hip", "2d"),
-            get_point(row, "right_hip", "2d")
+            get_point(row, "right_hip", "2d"),
         )
+
         ankle = midpoint(
             get_point(row, "left_ankle", "2d"),
-            get_point(row, "right_ankle", "2d")
+            get_point(row, "right_ankle", "2d"),
         )
 
         if hip is not None and ankle is not None:
@@ -178,6 +205,7 @@ def calculate_features(row, exercise):
         features["left_elbow_angle"] = get_angle(
             row, "left_shoulder", "left_elbow", "left_wrist"
         )
+
         features["right_elbow_angle"] = get_angle(
             row, "right_shoulder", "right_elbow", "right_wrist"
         )
@@ -185,62 +213,41 @@ def calculate_features(row, exercise):
         features["left_body_alignment_angle"] = get_angle(
             row, "left_shoulder", "left_hip", "left_ankle"
         )
+
         features["right_body_alignment_angle"] = get_angle(
             row, "right_shoulder", "right_hip", "right_ankle"
         )
 
-        shoulder = midpoint(
-            get_point(row, "left_shoulder"),
-            get_point(row, "right_shoulder")
-        )
-        hip = midpoint(
-            get_point(row, "left_hip"),
-            get_point(row, "right_hip")
-        )
-        ankle = midpoint(
-            get_point(row, "left_ankle"),
-            get_point(row, "right_ankle")
-        )
-
         features["body_alignment_deviation"] = (
-            calculate_alignment_deviation(shoulder, hip, ankle)
+            calculate_visible_body_alignment(row)
         )
 
     elif exercise == "plank":
         features["left_body_alignment_angle"] = get_angle(
             row, "left_shoulder", "left_hip", "left_ankle"
         )
+
         features["right_body_alignment_angle"] = get_angle(
             row, "right_shoulder", "right_hip", "right_ankle"
         )
 
-        shoulder = midpoint(
-            get_point(row, "left_shoulder"),
-            get_point(row, "right_shoulder")
-        )
-        hip = midpoint(
-            get_point(row, "left_hip"),
-            get_point(row, "right_hip")
-        )
-        ankle = midpoint(
-            get_point(row, "left_ankle"),
-            get_point(row, "right_ankle")
-        )
-
         features["body_alignment_deviation"] = (
-            calculate_alignment_deviation(shoulder, hip, ankle)
+            calculate_visible_body_alignment(row)
         )
 
     elif exercise == "lunge":
         features["left_knee_angle"] = get_angle(
             row, "left_hip", "left_knee", "left_ankle"
         )
+
         features["right_knee_angle"] = get_angle(
             row, "right_hip", "right_knee", "right_ankle"
         )
+
         features["left_hip_angle"] = get_angle(
             row, "left_shoulder", "left_hip", "left_knee"
         )
+
         features["right_hip_angle"] = get_angle(
             row, "right_shoulder", "right_hip", "right_knee"
         )
@@ -255,6 +262,7 @@ def calculate_features(row, exercise):
         features["left_arm_elevation_angle"] = get_angle(
             row, "left_hip", "left_shoulder", "left_wrist"
         )
+
         features["right_arm_elevation_angle"] = get_angle(
             row, "right_hip", "right_shoulder", "right_wrist"
         )
@@ -274,11 +282,12 @@ def calculate_features(row, exercise):
 
         wrist_separation = distance(
             get_point(row, "left_wrist"),
-            get_point(row, "right_wrist")
+            get_point(row, "right_wrist"),
         )
+
         shoulder_width = distance(
             get_point(row, "left_shoulder"),
-            get_point(row, "right_shoulder")
+            get_point(row, "right_shoulder"),
         )
 
         if wrist_separation is not None and shoulder_width:
@@ -293,11 +302,13 @@ def main():
     parser = argparse.ArgumentParser(
         description="3D exercise movement feature extraction"
     )
+
     parser.add_argument(
         "--exercise",
         required=True,
-        choices=list(EXERCISE_FEATURES)
+        choices=list(EXERCISE_FEATURES),
     )
+
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", default=None)
 
@@ -321,7 +332,7 @@ def main():
         "exercise",
         "frame",
         "timestamp_ms",
-        "pose_detected"
+        "pose_detected",
     ] + EXERCISE_FEATURES[args.exercise]
 
     processed_frames = 0
@@ -336,61 +347,55 @@ def main():
         required_columns = {
             "frame",
             "timestamp_ms",
-            "pose_detected"
+            "pose_detected",
         }
 
-        for feature in EXERCISE_FEATURES[args.exercise]:
-            if feature in {
-                "left_knee_angle",
-                "right_knee_angle",
-                "left_hip_angle",
-                "right_hip_angle",
-                "left_elbow_angle",
-                "right_elbow_angle",
-                "left_body_alignment_angle",
-                "right_body_alignment_angle",
-                "body_alignment_deviation",
-                "knee_angle_asymmetry",
-                "left_arm_elevation_angle",
-                "right_arm_elevation_angle",
-                "leg_separation_ratio",
-                "arm_separation_ratio"
-            }:
-                required_columns.update(
-                    f"{landmark}_{suffix}"
-                    for landmark in (
-                        "left_shoulder",
-                        "right_shoulder",
-                        "left_hip",
-                        "right_hip",
-                        "left_knee",
-                        "right_knee",
-                        "left_ankle",
-                        "right_ankle",
-                        "left_elbow",
-                        "right_elbow",
-                        "left_wrist",
-                        "right_wrist"
-                    )
-                    for suffix in (
-                        "visibility",
-                        "x_3d",
-                        "y_3d",
-                        "z_3d"
-                    )
-                )
+        feature_landmarks = {
+            "squat": [
+                "left_hip", "right_hip",
+                "left_knee", "right_knee",
+                "left_ankle", "right_ankle",
+                "left_shoulder", "right_shoulder",
+            ],
+            "push_up": [
+                "left_shoulder", "right_shoulder",
+                "left_hip", "right_hip",
+                "left_ankle", "right_ankle",
+                "left_elbow", "right_elbow",
+                "left_wrist", "right_wrist",
+            ],
+            "plank": [
+                "left_shoulder", "right_shoulder",
+                "left_hip", "right_hip",
+                "left_ankle", "right_ankle",
+            ],
+            "lunge": [
+                "left_shoulder", "right_shoulder",
+                "left_hip", "right_hip",
+                "left_knee", "right_knee",
+                "left_ankle", "right_ankle",
+            ],
+            "jumping_jack": [
+                "left_shoulder", "right_shoulder",
+                "left_hip", "right_hip",
+                "left_ankle", "right_ankle",
+                "left_wrist", "right_wrist",
+            ],
+        }
 
-        if "hip_ankle_vertical_offset_2d" in EXERCISE_FEATURES[args.exercise]:
-            required_columns.update(
-                f"{landmark}_{suffix}"
-                for landmark in (
-                    "left_hip",
-                    "right_hip",
-                    "left_ankle",
-                    "right_ankle"
-                )
-                for suffix in ("x_2d", "y_2d", "z_2d")
-            )
+        coordinate_types = {"3d"}
+
+        if args.exercise == "squat":
+            coordinate_types.add("2d")
+
+        for landmark in feature_landmarks[args.exercise]:
+            required_columns.add(f"{landmark}_visibility")
+
+            for coordinate_type in coordinate_types:
+                for axis in ("x", "y", "z"):
+                    required_columns.add(
+                        f"{landmark}_{axis}_{coordinate_type}"
+                    )
 
         missing = required_columns - set(reader.fieldnames)
 
@@ -402,18 +407,21 @@ def main():
         with output_path.open("w", newline="") as output_file:
             writer = csv.DictWriter(
                 output_file,
-                fieldnames=output_columns
+                fieldnames=output_columns,
             )
+
             writer.writeheader()
 
             for row in reader:
-                features = calculate_features(row, args.exercise)
+                features = calculate_features(
+                    row, args.exercise
+                )
 
                 output_row = {
                     "exercise": args.exercise,
                     "frame": row["frame"],
                     "timestamp_ms": row["timestamp_ms"],
-                    "pose_detected": row["pose_detected"]
+                    "pose_detected": row["pose_detected"],
                 }
 
                 for name, value in features.items():
