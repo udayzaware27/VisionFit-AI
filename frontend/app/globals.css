@@ -2111,35 +2111,36 @@ a:focus-visible {
 ========================================= */
 
 :root {
-  --background: #f4f7f2;
+  --background: #f6f9f2;
   --foreground: #1b2d24;
-  --lime: #78b91c;
-  --lime-bright: #8bd32a;
-  --cyan: #35bfc2;
+  --lime: #82cc1f;
+  --lime-bright: #a4ed38;
+  --cyan: #20c9cf;
   --muted: #66776e;
 }
 
 body {
-  background: #f4f7f2;
+  background: #f6f9f2;
   color: #1b2d24;
 }
 
 .login-page {
-  background-color: #edf5f0;
+  background-color: #eaf5ee;
 }
 
 .background-overlay {
   background: linear-gradient(
     90deg,
-    rgba(245, 249, 244, 0.28) 0%,
-    rgba(245, 249, 244, 0.18) 38%,
-    rgba(245, 249, 244, 0.62) 60%,
-    rgba(245, 249, 244, 0.92) 100%
+    rgba(235, 250, 239, 0.2) 0%,
+    rgba(239, 250, 240, 0.14) 38%,
+    rgba(243, 250, 242, 0.68) 60%,
+    rgba(247, 250, 245, 0.95) 100%
   );
 }
 
 .brand-logo {
   mix-blend-mode: multiply;
+  filter: drop-shadow(0 8px 22px rgba(32, 201, 207, 0.16));
 }
 
 .quote-block p {
@@ -2155,11 +2156,12 @@ body {
 }
 
 .login-card {
-  border-color: #b9d98a;
-  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(130, 204, 31, 0.72);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(247, 252, 242, 0.96));
   box-shadow:
-    0 15px 55px rgba(49, 82, 62, 0.12),
-    inset 0 1px 20px rgba(255, 255, 255, 0.8);
+    0 18px 58px rgba(49, 82, 62, 0.15),
+    0 0 28px rgba(130, 204, 31, 0.1),
+    inset 0 1px 20px rgba(255, 255, 255, 0.9);
 }
 
 .login-header h1,
@@ -2171,7 +2173,8 @@ body {
 }
 
 .heading-accent {
-  background: #78b91c;
+  background: linear-gradient(90deg, #82cc1f, #20c9cf);
+  box-shadow: 0 0 14px rgba(130, 204, 31, 0.35);
 }
 
 .login-header p,
@@ -2187,8 +2190,8 @@ body {
 }
 
 .input-field:focus-within {
-  border-color: #78b91c;
-  box-shadow: 0 0 0 3px rgba(120, 185, 28, 0.12);
+  border-color: #82cc1f;
+  box-shadow: 0 0 0 3px rgba(130, 204, 31, 0.15), 0 0 18px rgba(130, 204, 31, 0.12);
 }
 
 .input-field input {
@@ -2209,8 +2212,8 @@ body {
 
 .sign-in-button {
   color: #17300a;
-  background: linear-gradient(100deg, #a8d95e, #d0ed9a);
-  box-shadow: 0 4px 20px rgba(120, 185, 28, 0.16);
+  background: linear-gradient(105deg, #98df36 0%, #c4ee73 55%, #a9e85a 100%);
+  box-shadow: 0 7px 24px rgba(130, 204, 31, 0.28), inset 0 1px rgba(255, 255, 255, 0.65);
 }
 
 .sign-in-button:focus-visible,
@@ -2232,15 +2235,15 @@ a:focus-visible {
 
 .signup-page {
   background:
-    linear-gradient(135deg, rgba(244, 248, 242, 0.94), rgba(230, 242, 235, 0.94)),
+    linear-gradient(135deg, rgba(239, 249, 237, 0.93), rgba(228, 246, 239, 0.93)),
     url("/assets/login-background.png") center / cover fixed;
   color: #1b2d24;
 }
 
 .signup-background-overlay {
   background:
-    radial-gradient(circle at 15% 25%, rgba(165, 245, 29, 0.12), transparent 35%),
-    radial-gradient(circle at 85% 75%, rgba(53, 191, 194, 0.09), transparent 35%);
+    radial-gradient(circle at 15% 25%, rgba(164, 237, 56, 0.2), transparent 35%),
+    radial-gradient(circle at 85% 75%, rgba(32, 201, 207, 0.15), transparent 35%);
 }
 
 .signup-back-link,
@@ -2264,11 +2267,12 @@ a:focus-visible {
 }
 
 .signup-container {
-  border-color: #bdd993;
-  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(130, 204, 31, 0.62);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(248, 252, 244, 0.96));
   box-shadow:
-    0 25px 80px rgba(49, 82, 62, 0.12),
-    0 0 35px rgba(120, 185, 28, 0.055);
+    0 25px 80px rgba(49, 82, 62, 0.14),
+    0 0 38px rgba(130, 204, 31, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .signup-header h1,
@@ -2284,8 +2288,8 @@ a:focus-visible {
 }
 
 .signup-section-number {
-  border-color: #b9d98a;
-  background: #eff7e4;
+  border-color: rgba(130, 204, 31, 0.55);
+  background: linear-gradient(145deg, #f5fbe9, #eaf7d6);
 }
 
 .signup-input-wrap {
@@ -2294,8 +2298,8 @@ a:focus-visible {
 }
 
 .signup-input-wrap:focus-within {
-  border-color: #78b91c;
-  box-shadow: 0 0 0 3px rgba(120, 185, 28, 0.12);
+  border-color: #82cc1f;
+  box-shadow: 0 0 0 3px rgba(130, 204, 31, 0.15), 0 0 18px rgba(130, 204, 31, 0.12);
 }
 
 .signup-input-wrap input::placeholder {
@@ -2345,8 +2349,8 @@ a:focus-visible {
 .goal-editor button,
 .choose-exercise-button {
   color: #17300a;
-  background: linear-gradient(110deg, #a8d95e, #d0ed9a);
-  box-shadow: 0 7px 24px rgba(120, 185, 28, 0.12);
+  background: linear-gradient(105deg, #98df36 0%, #c4ee73 55%, #a9e85a 100%);
+  box-shadow: 0 7px 24px rgba(130, 204, 31, 0.24), inset 0 1px rgba(255, 255, 255, 0.62);
 }
 
 .signup-footer {
@@ -2357,12 +2361,13 @@ a:focus-visible {
 .dashboard-page {
   --dash-bg: #f4f7f2;
   --dash-card: rgba(255, 255, 255, 0.96);
-  --dash-border: rgba(120, 185, 28, 0.24);
-  --dash-lime: #78b91c;
-  --dash-cyan: #35bfc2;
+  --dash-border: rgba(130, 204, 31, 0.32);
+  --dash-lime: #82cc1f;
+  --dash-cyan: #20c9cf;
 
   background:
-    radial-gradient(ellipse at 80% 0%, rgba(168, 217, 94, 0.16), transparent 40%),
+    radial-gradient(ellipse at 78% 0%, rgba(164, 237, 56, 0.23), transparent 40%),
+    radial-gradient(ellipse at 5% 90%, rgba(32, 201, 207, 0.1), transparent 36%),
     var(--dash-bg);
   color: #1b2d24;
 }
@@ -2409,8 +2414,8 @@ a:focus-visible {
 }
 
 .dashboard-nav-link.active {
-  border-color: rgba(120, 185, 28, 0.28);
-  box-shadow: inset 3px 0 #78b91c;
+  border-color: rgba(130, 204, 31, 0.4);
+  box-shadow: inset 3px 0 #82cc1f, 0 4px 14px rgba(130, 204, 31, 0.1);
 }
 
 .notification-button,
@@ -2424,8 +2429,8 @@ a:focus-visible {
 .dashboard-info-card,
 .dashboard-chart {
   border-color: var(--dash-border);
-  background: #ffffff;
-  box-shadow: 0 10px 30px rgba(49, 82, 62, 0.07);
+  background: linear-gradient(145deg, #ffffff, #fbfdf8);
+  box-shadow: 0 12px 32px rgba(49, 82, 62, 0.08), inset 0 1px rgba(255, 255, 255, 0.95);
 }
 
 .notification-dropdown strong,
@@ -2437,7 +2442,7 @@ a:focus-visible {
 }
 
 .dashboard-stat-card {
-  background: linear-gradient(145deg, #ffffff, #f7faf6);
+  background: linear-gradient(145deg, #ffffff, #f6fbeF);
 }
 
 .dashboard-stat-card:hover {
@@ -2445,7 +2450,8 @@ a:focus-visible {
 }
 
 .stat-icon {
-  background: rgba(120, 185, 28, 0.11);
+  background: linear-gradient(145deg, rgba(164, 237, 56, 0.24), rgba(130, 204, 31, 0.1));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.75);
 }
 
 .dashboard-stat-card.cyan .stat-icon {
@@ -2466,8 +2472,9 @@ a:focus-visible {
 .workout-banner {
   border-color: rgba(120, 185, 28, 0.38);
   background:
-    linear-gradient(90deg, rgba(246, 250, 243, 0.98) 0%, rgba(246, 250, 243, 0.9) 45%, rgba(246, 250, 243, 0.32) 100%),
+    linear-gradient(90deg, rgba(246, 251, 239, 0.97) 0%, rgba(246, 251, 239, 0.88) 45%, rgba(236, 250, 230, 0.24) 100%),
     url("/assets/login-background.png") center 38% / cover no-repeat;
+  box-shadow: 0 12px 32px rgba(49, 82, 62, 0.1), 0 0 24px rgba(130, 204, 31, 0.12);
 }
 
 .workout-banner::after {
@@ -2484,11 +2491,13 @@ a:focus-visible {
 
 .choose-exercise-button {
   color: #17300a;
-  background: #78b91c;
+  background: linear-gradient(105deg, #98df36, #c4ee73);
+  box-shadow: 0 6px 20px rgba(130, 204, 31, 0.25), inset 0 1px rgba(255, 255, 255, 0.6);
 }
 
 .choose-exercise-button:hover {
-  background: #8bd32a;
+  background: linear-gradient(105deg, #a4ed38, #d1f48e);
+  box-shadow: 0 9px 26px rgba(130, 204, 31, 0.34), inset 0 1px rgba(255, 255, 255, 0.7);
 }
 
 .goal-editor select {
@@ -2508,8 +2517,8 @@ a:focus-visible {
 }
 
 .activity-bar {
-  background: linear-gradient(180deg, #a2d85a, #78b91c);
-  box-shadow: 0 0 13px rgba(120, 185, 28, 0.12);
+  background: linear-gradient(180deg, #b8ef65, #82cc1f);
+  box-shadow: 0 0 16px rgba(130, 204, 31, 0.26);
 }
 
 .dashboard-footer {
