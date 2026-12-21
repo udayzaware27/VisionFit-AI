@@ -2524,3 +2524,422 @@ a:focus-visible {
 .dashboard-footer {
   border-top-color: rgba(120, 185, 28, 0.12);
 }
+
+/* =========================================
+   VISIONFIT SHARED COLOR THEME
+========================================= */
+
+:root {
+  --background: #06120f;
+  --foreground: #f4f8f5;
+  --secondary-background: #0b1c17;
+  --card-background: #102820;
+  --lime: #9bff35;
+  --lime-bright: #9bff35;
+  --cyan: #21d6c5;
+  --blue: #2589e8;
+  --muted: #9bafa5;
+  --border: rgba(155, 255, 53, 0.16);
+  --success: #55d98b;
+  --warning: #f5b84b;
+  --error: #ff626f;
+  --primary-gradient: linear-gradient(135deg, #9bff35 0%, #21d6c5 55%, #2589e8 100%);
+}
+
+body {
+  background: #06120f;
+  color: #f4f8f5;
+}
+
+.login-page {
+  background-color: #06120f;
+}
+
+.background-overlay {
+  background: linear-gradient(
+    90deg,
+    rgba(6, 18, 15, 0.12) 0%,
+    rgba(6, 18, 15, 0.28) 38%,
+    rgba(6, 18, 15, 0.74) 60%,
+    rgba(6, 18, 15, 0.96) 100%
+  );
+}
+
+.brand-logo {
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 8px 22px rgba(33, 214, 197, 0.2));
+}
+
+.quote-block p,
+.feature-item {
+  color: #f4f8f5;
+}
+
+.feature-item + .feature-item {
+  border-left-color: rgba(244, 248, 245, 0.24);
+}
+
+.login-card {
+  border-color: rgba(155, 255, 53, 0.42);
+  background: rgba(16, 40, 32, 0.88);
+  box-shadow:
+    0 18px 58px rgba(0, 0, 0, 0.3),
+    0 0 28px rgba(155, 255, 53, 0.07),
+    inset 0 1px 0 rgba(244, 248, 245, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.login-header h1,
+.create-account,
+.legal-links,
+.password-toggle,
+.input-field > svg,
+.input-field input {
+  color: #f4f8f5;
+}
+
+.heading-accent {
+  background: var(--primary-gradient);
+  box-shadow: 0 0 14px rgba(155, 255, 53, 0.3);
+}
+
+.login-header p,
+.agreement-divider,
+.form-options {
+  color: #9bafa5;
+}
+
+.input-field {
+  border-color: rgba(155, 255, 53, 0.2);
+  background: rgba(6, 18, 15, 0.58);
+}
+
+.input-field:focus-within {
+  border-color: #9bff35;
+  box-shadow: 0 0 0 3px rgba(155, 255, 53, 0.12);
+}
+
+.input-field input::placeholder {
+  color: #9bafa5;
+}
+
+.password-toggle {
+  color: #9bafa5;
+}
+
+.agreement-divider span {
+  background: rgba(155, 255, 53, 0.16);
+}
+
+.sign-in-button,
+.signup-submit-button,
+.choose-exercise-button {
+  color: #06120f;
+  background: var(--primary-gradient);
+  box-shadow: 0 7px 24px rgba(33, 214, 197, 0.18), inset 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.sign-in-button:hover,
+.signup-submit-button:hover,
+.choose-exercise-button:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 9px 28px rgba(33, 214, 197, 0.24), inset 0 1px rgba(255, 255, 255, 0.34);
+}
+
+.sign-in-button:focus-visible,
+.password-toggle:focus-visible,
+a:focus-visible {
+  outline-color: #21d6c5;
+}
+
+.form-message,
+.accent-link,
+.create-account a,
+.legal-links a {
+  color: #9bff35;
+}
+
+.legal-links a:hover {
+  color: #21d6c5;
+}
+
+.signup-page {
+  background:
+    linear-gradient(135deg, rgba(6, 18, 15, 0.95), rgba(11, 28, 23, 0.93)),
+    url("/assets/login-background.png") center / cover fixed;
+  color: #f4f8f5;
+}
+
+.signup-background-overlay {
+  background:
+    radial-gradient(circle at 15% 25%, rgba(155, 255, 53, 0.1), transparent 35%),
+    radial-gradient(circle at 85% 75%, rgba(33, 214, 197, 0.09), transparent 35%);
+}
+
+.signup-back-link,
+.signup-login-prompt,
+.signup-header p,
+.signup-section-heading p,
+.signup-field label span,
+.signup-terms,
+.signup-footer {
+  color: #9bafa5;
+}
+
+.signup-back-link:hover,
+.signup-eyebrow,
+.signup-section-number,
+.signup-input-wrap > svg,
+.signup-password-toggle,
+.signup-password-toggle:hover,
+.signup-terms a,
+.signup-login-prompt a {
+  color: #9bff35;
+}
+
+.signup-container {
+  border-color: rgba(155, 255, 53, 0.24);
+  background: rgba(16, 40, 32, 0.88);
+  box-shadow:
+    0 25px 80px rgba(0, 0, 0, 0.32),
+    0 0 35px rgba(155, 255, 53, 0.05),
+    inset 0 1px 0 rgba(244, 248, 245, 0.06);
+  backdrop-filter: blur(16px);
+}
+
+.signup-header h1,
+.signup-section-heading h2,
+.signup-field label,
+.signup-input-wrap input,
+.signup-field select {
+  color: #f4f8f5;
+}
+
+.signup-section-heading {
+  border-bottom-color: rgba(155, 255, 53, 0.16);
+}
+
+.signup-section-number {
+  border-color: rgba(155, 255, 53, 0.3);
+  background: rgba(155, 255, 53, 0.08);
+}
+
+.signup-input-wrap {
+  border-color: rgba(155, 255, 53, 0.16);
+  background: rgba(6, 18, 15, 0.58);
+}
+
+.signup-input-wrap:focus-within {
+  border-color: #9bff35;
+  box-shadow: 0 0 0 3px rgba(155, 255, 53, 0.12);
+}
+
+.signup-input-wrap input::placeholder {
+  color: #82988d;
+}
+
+.signup-field select {
+  border-color: rgba(155, 255, 53, 0.16);
+  background: rgba(6, 18, 15, 0.78);
+  color-scheme: dark;
+}
+
+.signup-field select:focus {
+  border-color: #9bff35;
+}
+
+.signup-field select option {
+  background: #102820;
+  color: #f4f8f5;
+}
+
+.signup-password-toggle {
+  color: #9bafa5;
+}
+
+.signup-password-toggle:hover {
+  color: #9bff35;
+}
+
+.signup-terms input {
+  accent-color: #9bff35;
+}
+
+.signup-error {
+  border-color: rgba(255, 98, 111, 0.35);
+  background: rgba(255, 98, 111, 0.08);
+  color: #ff8992;
+}
+
+.signup-success {
+  border-color: rgba(85, 217, 139, 0.35);
+  background: rgba(85, 217, 139, 0.08);
+  color: #75e5a3;
+}
+
+.signup-footer {
+  border-top-color: rgba(155, 255, 53, 0.12);
+}
+
+.dashboard-page {
+  --dash-bg: #06120f;
+  --dash-card: rgba(16, 40, 32, 0.88);
+  --dash-border: rgba(155, 255, 53, 0.16);
+  --dash-lime: #9bff35;
+  --dash-cyan: #21d6c5;
+
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(155, 255, 53, 0.08), transparent 40%),
+    #06120f;
+  color: #f4f8f5;
+}
+
+.dashboard-sidebar {
+  border-right-color: rgba(155, 255, 53, 0.16);
+  background: rgba(11, 28, 23, 0.96);
+  backdrop-filter: blur(16px);
+}
+
+.dashboard-nav-link,
+.dashboard-logout,
+.dashboard-welcome p,
+.stat-content span,
+.suggestion-arrow,
+.dashboard-info-row span,
+.activity-y-axis,
+.form-y-axis,
+.activity-bar-column span,
+.form-x-axis span,
+.dashboard-footer,
+.notification-dropdown p {
+  color: #9bafa5;
+}
+
+.dashboard-nav-link:hover,
+.dashboard-logout:hover,
+.dashboard-nav-link.active,
+.notification-button,
+.dashboard-avatar,
+.stat-icon,
+.chart-heading > svg,
+.chart-current-score,
+.dashboard-info-row,
+.edit-goal-button,
+.goal-editor button,
+.choose-exercise-button {
+  color: #9bff35;
+}
+
+.dashboard-nav-link:hover,
+.dashboard-nav-link.active,
+.edit-goal-button {
+  background: rgba(155, 255, 53, 0.07);
+}
+
+.dashboard-nav-link.active {
+  border-color: rgba(155, 255, 53, 0.24);
+  box-shadow: inset 3px 0 #9bff35;
+}
+
+.notification-button,
+.dashboard-avatar {
+  border-color: rgba(155, 255, 53, 0.2);
+  background: #0b1c17;
+}
+
+.notification-dropdown,
+.dashboard-stat-card,
+.dashboard-info-card,
+.dashboard-chart {
+  border-color: var(--dash-border);
+  background: rgba(16, 40, 32, 0.88);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(244, 248, 245, 0.05);
+  backdrop-filter: blur(16px);
+}
+
+.notification-dropdown strong,
+.dashboard-welcome h1,
+.dashboard-info-card h3,
+.chart-heading h3,
+.stat-content strong {
+  color: #f4f8f5;
+}
+
+.dashboard-stat-card {
+  background: linear-gradient(145deg, rgba(16, 40, 32, 0.94), rgba(11, 28, 23, 0.92));
+}
+
+.dashboard-stat-card:hover {
+  border-color: rgba(155, 255, 53, 0.42);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2), 0 0 20px rgba(155, 255, 53, 0.08);
+}
+
+.stat-icon {
+  background: linear-gradient(135deg, rgba(155, 255, 53, 0.18), rgba(33, 214, 197, 0.12));
+}
+
+.dashboard-stat-card.cyan .stat-icon {
+  color: #21d6c5;
+  background: rgba(33, 214, 197, 0.1);
+}
+
+.dashboard-stat-card.green .stat-icon {
+  color: #55d98b;
+  background: rgba(85, 217, 139, 0.1);
+}
+
+.dashboard-stat-card.orange .stat-icon {
+  color: #f5b84b;
+  background: rgba(245, 184, 75, 0.1);
+}
+
+.workout-banner {
+  border-color: rgba(155, 255, 53, 0.28);
+  background:
+    linear-gradient(90deg, rgba(6, 18, 15, 0.98) 0%, rgba(6, 18, 15, 0.84) 45%, rgba(6, 18, 15, 0.16) 100%),
+    url("/assets/login-background.png") center 38% / cover no-repeat;
+}
+
+.workout-banner::after {
+  background: linear-gradient(0deg, rgba(6, 18, 15, 0.28), transparent);
+}
+
+.workout-banner h2 {
+  color: #f4f8f5;
+}
+
+.workout-banner p {
+  color: #9bafa5;
+}
+
+.choose-exercise-button {
+  color: #06120f;
+}
+
+.goal-editor select {
+  border-color: rgba(155, 255, 53, 0.16);
+  background: #0b1c17;
+  color: #f4f8f5;
+}
+
+.goal-editor button {
+  color: #06120f;
+  background: var(--primary-gradient);
+}
+
+.activity-grid-line,
+.form-grid-line {
+  border-top-color: rgba(155, 255, 53, 0.12);
+}
+
+.activity-bar {
+  background: var(--primary-gradient);
+  box-shadow: 0 0 15px rgba(155, 255, 53, 0.2);
+}
+
+.dashboard-footer {
+  border-top-color: rgba(155, 255, 53, 0.12);
+}
