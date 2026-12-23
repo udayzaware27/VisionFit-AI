@@ -188,6 +188,7 @@ celerybeat-schedule*
 celerybeat.pid
 
 # Next.js frontend
+!frontend/lib/
 frontend/node_modules/
 frontend/.next/
 frontend/out/
@@ -198,7 +199,6 @@ frontend/.env*
 !frontend/.env.example
 
 # Frontend starter and generated files
-frontend/README.md
 frontend/AGENTS.md
 frontend/public/file.svg
 frontend/public/globe.svg
