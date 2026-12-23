@@ -19,14 +19,20 @@ import {
   ArrowLeft,
   UserPlus,
 } from "lucide-react";
+import {
+  calculateAgeFromDob,
+  getLocalDateInputValue,
+} from "@/lib/visionfit-store";
+import { useAnalyticsNow } from "@/lib/use-analytics-now";
 
 export default function SignupPage() {
+  const now = useAnalyticsNow();
   const [form, setForm] = useState({
     fullName: "",
     email: "",
     password: "",
     confirmPassword: "",
-    age: "",
+    dateOfBirth: "",
     gender: "",
     height: "",
     weight: "",
@@ -68,12 +74,12 @@ export default function SignupPage() {
       return;
     }
 
-    const age = Number(form.age);
+    const age = calculateAgeFromDob(form.dateOfBirth, now);
     const height = Number(form.height);
     const weight = Number(form.weight);
 
-    if (!Number.isFinite(age) || age < 13 || age > 100) {
-      setError("Please enter an age between 13 and 100.");
+    if (age === null || age < 13 || age > 100) {
+      setError("Please enter a date of birth for someone aged 13 to 100.");
       return;
     }
 
@@ -173,18 +179,17 @@ export default function SignupPage() {
           </div>
 
           <div className="signup-field">
-            <label htmlFor="age">Age</label>
+            <label htmlFor="dateOfBirth">Date of Birth</label>
             <div className="signup-input-wrap">
               <CalendarDays />
               <input
-                id="age"
-                type="number"
-                placeholder="Enter your age"
-                min="13"
-                max="100"
+                id="dateOfBirth"
+                name="dateOfBirth"
+                type="date"
+                max={getLocalDateInputValue(now)}
                 required
-                value={form.age}
-                onChange={(e) => updateField("age", e.target.value)}
+                value={form.dateOfBirth}
+                onChange={(e) => updateField("dateOfBirth", e.target.value)}
               />
             </div>
           </div>
@@ -197,9 +202,9 @@ export default function SignupPage() {
               onChange={(e) => updateField("gender", e.target.value)}
             >
               <option value="">Prefer not to say</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
             </select>
           </div>
 
@@ -266,11 +271,10 @@ export default function SignupPage() {
               onChange={(e) => updateField("fitnessGoal", e.target.value)}
             >
               <option value="">Select your fitness goal</option>
-              <option value="weight-loss">Weight Loss</option>
-              <option value="muscle-gain">Muscle Gain</option>
-              <option value="strength">Strength</option>
-              <option value="general-fitness">General Fitness</option>
-              <option value="endurance">Endurance</option>
+              <option value="lose-weight">Weight Loss</option>
+              <option value="build-muscle">Muscle Gain</option>
+              <option value="improve-fitness">Improve Endurance</option>
+              <option value="maintain-health">General Fitness</option>
             </select>
           </div>
 
