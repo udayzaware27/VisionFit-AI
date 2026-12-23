@@ -1,29 +1,71 @@
-
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import {
-  Mail,
-  LockKeyhole,
-  Eye,
-  EyeOff,
   Camera,
   ChartNoAxesColumnIncreasing,
+  Database,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  ShieldCheck,
   TrendingUp,
+  X,
 } from "lucide-react";
+import { useVisionFitStore } from "@/lib/visionfit-store";
+
+type LoginModal = null | "consent" | "forgot" | "terms" | "cookies";
 
 export default function LoginPage() {
+  const { updateSettings } = useVisionFitStore();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [message, setMessage] = useState("");
 
+  const [activeModal, setActiveModal] = useState<LoginModal>(null);
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+  const [allowVideoProcessing, setAllowVideoProcessing] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetMessage, setResetMessage] = useState("");
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setMessage("");
+    setAcceptedPrivacy(false);
+    setActiveModal("consent");
+  }
+
+  function handleAcceptConsent() {
+    if (!acceptedPrivacy) {
+      return;
+    }
+    updateSettings((prev) => ({
+      ...prev,
+      videoProcessingConsent: allowVideoProcessing,
+    }));
+    setActiveModal(null);
     setMessage(
-      "Login interface is ready. Authentication will be connected to the backend."
+      "Privacy preferences were saved. Sign-in is not connected yet, so no account was authenticated."
+    );
+  }
+
+  function handleDeclineConsent() {
+    setActiveModal(null);
+    setMessage(
+      "Privacy consent is required to continue into your VisionFit-AI dashboard."
+    );
+  }
+
+  function handleResetSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setResetMessage(
+      "Password reset is not connected yet. No reset email was sent."
     );
   }
 
@@ -45,7 +87,6 @@ export default function LoginPage() {
 
       {/* Left visual section */}
       <section className="brand-section">
-        {/* Transparent athlete image */}
         <div className="athlete-art">
           <Image
             src="/assets/athlete.png"
@@ -57,8 +98,6 @@ export default function LoginPage() {
           />
         </div>
 
-
-        {/* Feature indicators */}
         <div className="feature-list">
           <div className="feature-item">
             <Camera />
@@ -91,7 +130,6 @@ export default function LoginPage() {
 
       {/* Right login section */}
       <section className="login-section">
-        {/* Motivational quote */}
         <div className="quote-block">
           <p>
             Consistency beats perfection 💪
@@ -99,6 +137,7 @@ export default function LoginPage() {
             <span>Keep showing up...</span>
           </p>
         </div>
+
         <div className="login-card">
           <header className="login-header">
             <h1>Welcome Back</h1>
@@ -154,9 +193,17 @@ export default function LoginPage() {
                 <span>Remember me</span>
               </label>
 
-              <a href="/forgot-password" className="accent-link">
+              <button
+                type="button"
+                className="accent-link vf-inline-link-btn"
+                onClick={() => {
+                  setResetEmail(email);
+                  setResetMessage("");
+                  setActiveModal("forgot");
+                }}
+              >
                 Forgot password?
-              </a>
+              </button>
             </div>
 
             <button type="submit" className="sign-in-button">
@@ -171,8 +218,7 @@ export default function LoginPage() {
           </form>
 
           <p className="create-account">
-            Don’t have an account?{" "}
-            <a href="/signup">Create Account</a>
+            Don’t have an account? <Link href="/signup">Create Account</Link>
           </p>
 
           <div className="agreement-divider">
@@ -182,14 +228,224 @@ export default function LoginPage() {
           </div>
 
           <footer className="legal-links">
-            <a href="/privacy">Privacy Policy</a>
+            <button
+              type="button"
+              className="vf-inline-link-btn"
+              onClick={() => setActiveModal("consent")}
+            >
+              Privacy Policy
+            </button>
             <span>|</span>
-            <a href="/terms">Terms of Service</a>
+            <button
+              type="button"
+              className="vf-inline-link-btn"
+              onClick={() => setActiveModal("terms")}
+            >
+              Terms of Service
+            </button>
             <span>|</span>
-            <a href="/cookie-settings">Cookie Settings</a>
+            <button
+              type="button"
+              className="vf-inline-link-btn"
+              onClick={() => setActiveModal("cookies")}
+            >
+              Cookie Settings
+            </button>
           </footer>
         </div>
       </section>
+
+      {activeModal === "consent" && (
+        <div
+          className="vf-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="privacy-consent-title"
+        >
+          <div className="vf-modal vf-consent-modal">
+            <div className="vf-modal-header">
+              <div className="vf-consent-title-row">
+                <ShieldCheck className="vf-lime-text" />
+                <h3 id="privacy-consent-title">Privacy &amp; Consent</h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Close privacy consent popup"
+                onClick={handleDeclineConsent}
+              >
+                <X />
+              </button>
+            </div>
+
+            <p className="vf-consent-intro">
+              Before entering VisionFit-AI, please review how we handle your
+              camera feed and workout data:
+            </p>
+
+            <ul className="vf-consent-points">
+              <li>
+                <Camera />
+                <span>
+                  <strong>Camera Usage:</strong> Used only during live workouts
+                  for AI pose tracking. Raw video is not permanently stored.
+                </span>
+              </li>
+              <li>
+                <Database />
+                <span>
+                  <strong>Data Storage:</strong> Only pose metrics, rep counts,
+                  form scores, and preferences are saved to track progress.
+                </span>
+              </li>
+              <li>
+                <ShieldCheck />
+                <span>
+                  <strong>Full Control:</strong> Manage permissions, export your
+                  data, or delete your history anytime in Settings.
+                </span>
+              </li>
+            </ul>
+
+            <label className="vf-consent-check">
+              <input
+                type="checkbox"
+                checked={acceptedPrivacy}
+                onChange={(event) => setAcceptedPrivacy(event.target.checked)}
+              />
+              <span>
+                I understand and agree to the <strong>Privacy Policy</strong>{" "}
+                and <strong>Terms of Service</strong>.{" "}
+                <em className="vf-required">(Required)</em>
+              </span>
+            </label>
+
+            <label className="vf-consent-check">
+              <input
+                type="checkbox"
+                checked={allowVideoProcessing}
+                onChange={(event) =>
+                  setAllowVideoProcessing(event.target.checked)
+                }
+              />
+              <span>
+                Allow real-time camera/video processing for AI form analysis.{" "}
+                <em className="vf-optional">(Optional)</em>
+              </span>
+            </label>
+
+            <div className="vf-modal-actions">
+              <button
+                type="button"
+                className="vf-action-secondary"
+                onClick={handleDeclineConsent}
+              >
+                Decline
+              </button>
+              <button
+                type="button"
+                className="vf-action-primary"
+                disabled={!acceptedPrivacy}
+                onClick={handleAcceptConsent}
+              >
+                Accept &amp; Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeModal === "forgot" && (
+        <div
+          className="vf-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setActiveModal(null)}
+        >
+          <div className="vf-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="vf-modal-header">
+              <h3>Reset Password</h3>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={() => setActiveModal(null)}
+              >
+                <X />
+              </button>
+            </div>
+            <form className="vf-modal-form" onSubmit={handleResetSubmit}>
+              <label>
+                Account Email
+                <input
+                  type="email"
+                  required
+                  placeholder="you@example.com"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                />
+              </label>
+              {resetMessage && (
+                <p className="vf-contact-success" role="status">
+                  {resetMessage}
+                </p>
+              )}
+              <div className="vf-modal-actions">
+                <button
+                  type="button"
+                  className="vf-action-secondary"
+                  onClick={() => setActiveModal(null)}
+                >
+                  Close
+                </button>
+                <button type="submit" className="vf-action-primary">
+                  Send Reset Link
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {(activeModal === "terms" || activeModal === "cookies") && (
+        <div
+          className="vf-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setActiveModal(null)}
+        >
+          <div className="vf-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="vf-modal-header">
+              <h3>
+                {activeModal === "terms"
+                  ? "Terms of Service"
+                  : "Cookie Settings"}
+              </h3>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={() => setActiveModal(null)}
+              >
+                <X />
+              </button>
+            </div>
+            <div className="vf-modal-copy">
+              <p>
+                {activeModal === "terms"
+                  ? "VisionFit-AI provides AI-assisted workout feedback for informational fitness tracking only. Always exercise safely and consult a qualified professional before starting intense routines."
+                  : "VisionFit-AI uses essential local browser storage to preserve your consent, profile preferences, and workout history. You can update analytics and personalization preferences anytime in Settings."}
+              </p>
+              <div className="vf-modal-actions">
+                <button
+                  type="button"
+                  className="vf-action-primary"
+                  onClick={() => setActiveModal(null)}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
