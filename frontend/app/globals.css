@@ -5706,6 +5706,26 @@ svg.warning {
   color: #9bff35;
 }
 
+.vf-demo-credentials {
+  display: grid;
+  gap: 5px;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.vf-demo-credentials strong {
+  color: var(--foreground);
+}
+
+.vf-demo-credentials button {
+  justify-self: start;
+  margin-top: 4px;
+}
+
 .vf-consent-modal {
   max-width: 510px;
 }
