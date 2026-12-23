@@ -1,58 +1,35 @@
-
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
-  Bell,
   ChartNoAxesColumnIncreasing,
   ChevronRight,
-  Clock3,
   Dumbbell,
   Flame,
-  Home,
   Layers,
-  LogOut,
   Pencil,
   ShieldCheck,
   Target,
   TrendingUp,
-  UserRound,
 } from "lucide-react";
+import { AppShell } from "@/components/AppShell";
+import { getDashboardSummary } from "@/lib/analytics";
+import { useAnalyticsNow } from "@/lib/use-analytics-now";
+import { FITNESS_GOAL_LABELS } from "@/lib/mock-data";
+import { useVisionFitStore } from "@/lib/visionfit-store";
+import type { FitnessGoalId } from "@/types/visionfit";
 
-const user = {
-  name: "Athlete",
-  profilePhoto: "",
-};
+function WeeklyActivityChart({
+  weeklyActivity,
+}: {
+  weeklyActivity: { day: string; workouts: number }[];
+}) {
+  const maxWorkouts = Math.max(1, ...weeklyActivity.map((item) => item.workouts));
+  const yTicks = Array.from({ length: 5 }, (_, index) =>
+    Math.ceil((maxWorkouts * (4 - index)) / 4)
+  );
 
-const weeklyActivity = [
-  { day: "Mon", workouts: 1 },
-  { day: "Tue", workouts: 2 },
-  { day: "Wed", workouts: 2 },
-  { day: "Thu", workouts: 3 },
-  { day: "Fri", workouts: 2 },
-  { day: "Sat", workouts: 3 },
-  { day: "Sun", workouts: 4 },
-];
-
-const formScores = [
-  { day: "Mon", score: 71 },
-  { day: "Tue", score: 77 },
-  { day: "Wed", score: 82 },
-  { day: "Thu", score: 86 },
-  { day: "Fri", score: 84 },
-  { day: "Sat", score: 90 },
-  { day: "Sun", score: 92 },
-];
-
-const stats = [
-  { label: "Workouts", value: "12", icon: Dumbbell, color: "lime" },
-  { label: "Total Reps", value: "480", icon: Layers, color: "cyan" },
-  { label: "Avg. Form", value: "92%", icon: ShieldCheck, color: "green" },
-  { label: "Streak", value: "5 Days", icon: Flame, color: "orange" },
-];
-
-function WeeklyActivityChart() {
   return (
     <div className="dashboard-chart">
       <div className="chart-heading">
@@ -62,8 +39,8 @@ function WeeklyActivityChart() {
 
       <div className="activity-chart">
         <div className="activity-y-axis">
-          {[4, 3, 2, 1, 0].map((value) => (
-            <span key={value}>{value}</span>
+          {yTicks.map((value, index) => (
+            <span key={`${value}-${index}`}>{value}</span>
           ))}
         </div>
 
@@ -81,7 +58,7 @@ function WeeklyActivityChart() {
               <div className="activity-bar-column" key={item.day}>
                 <div
                   className="activity-bar"
-                  style={{ height: `${(item.workouts / 4) * 100}%` }}
+                  style={{ height: `${(item.workouts / maxWorkouts) * 100}%` }}
                   title={`${item.workouts} workouts`}
                 />
                 <span>{item.day}</span>
@@ -94,21 +71,31 @@ function WeeklyActivityChart() {
   );
 }
 
-function FormScoreChart() {
+function FormScoreChart({
+  formScores,
+}: {
+  formScores: { day: string; score: number }[];
+}) {
   const points = formScores
     .map((item, index) => {
-      const x = 8 + index * 14;
+      const x =
+        formScores.length > 1
+          ? 8 + (index * 84) / (formScores.length - 1)
+          : 50;
       const y = 100 - ((item.score - 60) / 40) * 100;
       return `${x},${y}`;
     })
     .join(" ");
+  const latestScore = formScores.at(-1)?.score;
 
   return (
     <div className="dashboard-chart">
       <div className="chart-heading">
         <TrendingUp />
         <h3>Form Score Trend</h3>
-        <span className="chart-current-score">92%</span>
+        <span className="chart-current-score">
+          {latestScore === undefined ? "—" : `${latestScore}%`}
+        </span>
       </div>
 
       <div className="form-chart">
@@ -119,7 +106,7 @@ function FormScoreChart() {
         </div>
 
         <div className="form-plot">
-          {[0, 1, 2, 3, 4].map((value) => (
+          {formScores.length > 0 && [0, 1, 2, 3, 4].map((value) => (
             <div
               className="form-grid-line"
               style={{ top: `${value * 25}%` }}
@@ -127,12 +114,12 @@ function FormScoreChart() {
             />
           ))}
 
-          <svg
+          {formScores.length > 0 ? <svg
             className="form-svg"
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
             role="img"
-            aria-label="Weekly form score trend from 71 to 92 percent"
+            aria-label={`Weekly form score trend with ${formScores.length} analyzed days`}
           >
             <defs>
               <linearGradient
@@ -142,8 +129,8 @@ function FormScoreChart() {
                 x2="0"
                 y2="1"
               >
-                <stop offset="0%" stopColor="#8df500" stopOpacity="0.48" />
-                <stop offset="100%" stopColor="#8df500" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#9bff35" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#9bff35" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -155,7 +142,7 @@ function FormScoreChart() {
             <polyline
               points={points}
               fill="none"
-              stroke="#a5f51d"
+              stroke="#9bff35"
               strokeWidth="1.5"
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -163,7 +150,10 @@ function FormScoreChart() {
             />
 
             {formScores.map((item, index) => {
-              const x = 8 + index * 14;
+              const x =
+                formScores.length > 1
+                  ? 8 + (index * 84) / (formScores.length - 1)
+                  : 50;
               const y = 100 - ((item.score - 60) / 40) * 100;
 
               return (
@@ -172,7 +162,7 @@ function FormScoreChart() {
                   cx={x}
                   cy={y}
                   r="1.5"
-                  fill="#a5f51d"
+                  fill="#9bff35"
                   stroke="#ffffff"
                   strokeWidth="0.5"
                   vectorEffect="non-scaling-stroke"
@@ -180,213 +170,201 @@ function FormScoreChart() {
               );
             })}
           </svg>
+          : <p className="vf-empty-state">Form analysis will appear when CV results are available.</p>}
 
-          <div className="form-x-axis">
+          {formScores.length > 0 && <div className="form-x-axis">
             {formScores.map((item) => (
               <span key={item.day}>{item.day}</span>
             ))}
-          </div>
+          </div>}
         </div>
       </div>
     </div>
   );
 }
 
-export default function DashboardPage() {
-  const [fitnessGoal, setFitnessGoal] = useState("Muscle Gain");
-  const [isEditingGoal, setIsEditingGoal] = useState(false);
-  const [showNotifications, setShowNotifications] = useState(false);
+const subscribeToNothing = () => () => {};
 
-  const firstName = user.name.trim().split(" ")[0] || "Athlete";
-  const greeting = "Welcome back";
+function getTimeBasedGreeting(): string {
+  const hour = new Date().getHours();
+
+  if (hour < 12) {
+    return "Good Morning";
+  }
+  if (hour < 17) {
+    return "Good Afternoon";
+  }
+  return "Good Evening";
+}
+
+function isFitnessGoalId(value: string): value is FitnessGoalId {
+  return Object.prototype.hasOwnProperty.call(FITNESS_GOAL_LABELS, value);
+}
+
+export default function DashboardPage() {
+  const { state, setFitnessGoal } = useVisionFitStore();
+  const [isEditingGoal, setIsEditingGoal] = useState(false);
+  const now = useAnalyticsNow();
+  const summary = getDashboardSummary(state.workoutHistory, now);
+
+  // Calculate greeting only on the client snapshot to avoid SSR hydration mismatch.
+  const greeting = useSyncExternalStore(
+    subscribeToNothing,
+    getTimeBasedGreeting,
+    () => "Good Morning"
+  );
+
+  const firstName = state.profile.fullName.trim().split(" ")[0] || "Athlete";
+  const stats = [
+    {
+      label: "Workouts",
+      value: String(summary.workoutsCount),
+      icon: Dumbbell,
+      color: "lime",
+    },
+    {
+      label: "Total Reps",
+      value: String(summary.totalReps),
+      icon: Layers,
+      color: "cyan",
+    },
+    {
+      label: "Avg. Form",
+      value:
+        summary.avgFormScore === null ? "—" : `${summary.avgFormScore}%`,
+      icon: ShieldCheck,
+      color: "green",
+    },
+    {
+      label: "Streak",
+      value: `${summary.currentStreakDays} Days`,
+      icon: Flame,
+      color: "orange",
+    },
+  ];
 
   return (
-    <main className="dashboard-page">
-      <aside className="dashboard-sidebar">
-        <Link href="/dashboard" className="dashboard-brand">
-          <img
-            src="/assets/visionfit-logo.png"
-            alt="VisionFit-AI"
-            className="dashboard-logo"
-          />
-        </Link>
+    <AppShell
+      activeNav="dashboard"
+      oneScreenDesktop
+      title={
+        <>
+          {greeting}, {firstName}! <span>👋</span>
+        </>
+      }
+      subtitle="Stay consistent. Get fitter with AI."
+    >
+      <section className="dashboard-stats">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
 
-        <nav className="dashboard-navigation">
-          <Link href="/dashboard" className="dashboard-nav-link active">
-            <Home />
-            <span>Dashboard</span>
-          </Link>
-
-          <Link href="/exercise-selection" className="dashboard-nav-link">
-            <Dumbbell />
-            <span>Workout</span>
-          </Link>
-
-          <Link href="/progress" className="dashboard-nav-link">
-            <ChartNoAxesColumnIncreasing />
-            <span>Progress</span>
-          </Link>
-
-          <Link href="/history" className="dashboard-nav-link">
-            <Clock3 />
-            <span>History</span>
-          </Link>
-        </nav>
-
-        <Link href="/login" className="dashboard-logout">
-          <LogOut />
-          <span>Logout</span>
-        </Link>
-      </aside>
-
-      <section className="dashboard-main">
-        <header className="dashboard-header">
-          <div className="dashboard-welcome">
-            <h1>
-              {greeting}, {firstName}! <span>👋</span>
-            </h1>
-            <p>Stay consistent. Get fitter with AI.</p>
-          </div>
-
-          <div className="dashboard-header-actions">
-            <div className="notification-wrapper">
-              <button
-                className="notification-button"
-                aria-label="Notifications"
-                onClick={() => setShowNotifications(!showNotifications)}
-              >
-                <Bell />
-              </button>
-
-              {showNotifications && (
-                <div className="notification-dropdown">
-                  <strong>Notifications</strong>
-                  <p>You&apos;re all caught up!</p>
-                </div>
-              )}
-            </div>
-
-            <button
-              className="dashboard-avatar"
-              aria-label="User profile"
-              title="User profile"
+          return (
+            <article
+              className={`dashboard-stat-card ${stat.color}`}
+              key={stat.label}
             >
-              {user.profilePhoto ? (
-                <img src={user.profilePhoto} alt="User profile" />
-              ) : (
-                <UserRound />
-              )}
-            </button>
-          </div>
-        </header>
-
-        <section className="dashboard-stats">
-          {stats.map((stat) => {
-            const Icon = stat.icon;
-
-            return (
-              <article
-                className={`dashboard-stat-card ${stat.color}`}
-                key={stat.label}
-              >
-                <div className="stat-icon">
-                  <Icon />
-                </div>
-
-                <div className="stat-content">
-                  <span>{stat.label}</span>
-                  <strong>{stat.value}</strong>
-                </div>
-              </article>
-            );
-          })}
-        </section>
-
-        <section className="dashboard-feature-grid">
-          <article className="workout-banner">
-            <div className="workout-banner-content">
-              <h2>Start a Workout</h2>
-
-              <p>
-                AI-powered exercise tracking,
-                <br />
-                rep counting and form analysis.
-              </p>
-
-              <Link
-                href="/exercise-selection"
-                className="choose-exercise-button"
-              >
-                Choose Exercise <ChevronRight />
-              </Link>
-            </div>
-
-            <div className="workout-banner-athlete" />
-          </article>
-
-          <div className="dashboard-side-cards">
-            <article className="dashboard-info-card">
-              <h3>Your Fitness Goal</h3>
-
-              <div className="dashboard-info-row">
-                <Target />
-                <span>{fitnessGoal}</span>
-
-                <button
-                  className="edit-goal-button"
-                  onClick={() => setIsEditingGoal(!isEditingGoal)}
-                >
-                  <Pencil />
-                  Edit
-                </button>
+              <div className="stat-icon">
+                <Icon />
               </div>
 
-              {isEditingGoal && (
-                <div className="goal-editor">
-                  <select
-                    value={fitnessGoal}
-                    onChange={(event) => setFitnessGoal(event.target.value)}
-                    aria-label="Select fitness goal"
-                  >
-                    <option>Muscle Gain</option>
-                    <option>Weight Loss</option>
-                    <option>General Fitness</option>
-                    <option>Improve Endurance</option>
-                  </select>
-
-                  <button onClick={() => setIsEditingGoal(false)}>
-                    Save Goal
-                  </button>
-                </div>
-              )}
+              <div className="stat-content">
+                <span>{stat.label}</span>
+                <strong>{stat.value}</strong>
+              </div>
             </article>
-
-            <article className="dashboard-info-card">
-              <h3>Today&apos;s Suggestion</h3>
-
-              <Link
-                href="/exercise-selection"
-                className="dashboard-info-row suggestion-row"
-              >
-                <Dumbbell />
-                <span>Upper Body Workout</span>
-                <ChevronRight className="suggestion-arrow" />
-              </Link>
-            </article>
-          </div>
-        </section>
-
-        <section className="dashboard-analytics">
-          <WeeklyActivityChart />
-          <FormScoreChart />
-        </section>
-
-        <footer className="dashboard-footer">
-          <span>
-            Keep moving. Keep improving. Train smarter with VisionFit-AI.
-          </span>
-        </footer>
+          );
+        })}
       </section>
-    </main>
+
+      <section className="dashboard-feature-grid">
+        <article className="workout-banner">
+          <div className="workout-banner-content">
+            <h2>Start a Workout</h2>
+
+            <p>
+              AI-powered exercise tracking,
+              <br />
+              rep counting and form analysis.
+            </p>
+
+            <Link
+              href="/exercise-selection"
+              className="choose-exercise-button"
+            >
+              Choose Exercise <ChevronRight />
+            </Link>
+          </div>
+
+          <div className="workout-banner-athlete" />
+        </article>
+
+        <div className="dashboard-side-cards">
+          <article className="dashboard-info-card">
+            <h3>Your Fitness Goal</h3>
+
+            <div className="dashboard-info-row">
+              <Target />
+              <span>{FITNESS_GOAL_LABELS[state.profile.fitnessGoal]}</span>
+
+              <button
+                type="button"
+                className="edit-goal-button"
+                onClick={() => setIsEditingGoal(!isEditingGoal)}
+              >
+                <Pencil />
+                Edit
+              </button>
+            </div>
+
+            {isEditingGoal && (
+              <div className="goal-editor">
+                <select
+                  value={state.profile.fitnessGoal}
+                  onChange={(event) => {
+                    if (isFitnessGoalId(event.target.value)) {
+                      setFitnessGoal(event.target.value);
+                    }
+                  }}
+                  aria-label="Select fitness goal"
+                >
+                  <option value="build-muscle">Muscle Gain</option>
+                  <option value="lose-weight">Weight Loss</option>
+                  <option value="maintain-health">General Fitness</option>
+                  <option value="improve-fitness">Improve Endurance</option>
+                </select>
+
+                <button type="button" onClick={() => setIsEditingGoal(false)}>
+                  Save Goal
+                </button>
+              </div>
+            )}
+          </article>
+
+          <article className="dashboard-info-card">
+            <h3>Exercise Library</h3>
+
+            <Link
+              href="/exercise-selection"
+              className="dashboard-info-row suggestion-row"
+            >
+              <Dumbbell />
+              <span>Browse available exercises</span>
+              <ChevronRight className="suggestion-arrow" />
+            </Link>
+          </article>
+        </div>
+      </section>
+
+      <section className="dashboard-analytics">
+        <WeeklyActivityChart weeklyActivity={summary.weeklyActivity} />
+        <FormScoreChart formScores={summary.formScores} />
+      </section>
+
+      <footer className="dashboard-footer">
+        <span>
+          Keep moving. Keep improving. Train smarter with VisionFit-AI.
+        </span>
+      </footer>
+    </AppShell>
   );
 }
