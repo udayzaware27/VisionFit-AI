@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
   Camera,
@@ -19,14 +20,21 @@ import { useVisionFitStore } from "@/lib/visionfit-store";
 
 type LoginModal = null | "consent" | "forgot" | "terms" | "cookies";
 
+const DEMO_CREDENTIALS = {
+  email: "demo@visionfit.ai",
+  password: "123456",
+};
+
 export default function LoginPage() {
-  const { updateSettings } = useVisionFitStore();
+  const router = useRouter();
+  const { updateProfile, updateSettings } = useVisionFitStore();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [message, setMessage] = useState("");
+  const [pendingDemoLogin, setPendingDemoLogin] = useState(false);
 
   const [activeModal, setActiveModal] = useState<LoginModal>(null);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
@@ -37,6 +45,14 @@ export default function LoginPage() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
+    if (
+      email.trim().toLowerCase() !== DEMO_CREDENTIALS.email ||
+      password !== DEMO_CREDENTIALS.password
+    ) {
+      setMessage("Use the demo credentials shown below to sign in.");
+      return;
+    }
+    setPendingDemoLogin(true);
     setAcceptedPrivacy(false);
     setActiveModal("consent");
   }
@@ -50,13 +66,22 @@ export default function LoginPage() {
       videoProcessingConsent: allowVideoProcessing,
     }));
     setActiveModal(null);
-    setMessage(
-      "Privacy preferences were saved. Sign-in is not connected yet, so no account was authenticated."
-    );
+    if (pendingDemoLogin) {
+      updateProfile((prev) => ({
+        ...prev,
+        id: "visionfit-demo-user",
+        fullName: "Demo Athlete",
+        email: DEMO_CREDENTIALS.email,
+      }));
+      router.push("/dashboard");
+      return;
+    }
+    setMessage("Privacy preferences were saved.");
   }
 
   function handleDeclineConsent() {
     setActiveModal(null);
+    setPendingDemoLogin(false);
     setMessage(
       "Privacy consent is required to continue into your VisionFit-AI dashboard."
     );
@@ -220,6 +245,23 @@ export default function LoginPage() {
           <p className="create-account">
             Don’t have an account? <Link href="/signup">Create Account</Link>
           </p>
+
+          <div className="vf-demo-credentials" aria-label="Demo login credentials">
+            <strong>Team demo login</strong>
+            <span>Email: {DEMO_CREDENTIALS.email}</span>
+            <span>Password: {DEMO_CREDENTIALS.password}</span>
+            <button
+              type="button"
+              className="accent-link vf-inline-link-btn"
+              onClick={() => {
+                setEmail(DEMO_CREDENTIALS.email);
+                setPassword(DEMO_CREDENTIALS.password);
+                setMessage("");
+              }}
+            >
+              Fill demo credentials
+            </button>
+          </div>
 
           <div className="agreement-divider">
             <span />
