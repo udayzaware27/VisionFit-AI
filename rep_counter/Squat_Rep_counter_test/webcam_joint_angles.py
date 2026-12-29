@@ -4,6 +4,9 @@ import mediapipe as mp
 import numpy as np
 from collections import deque
 import time
+import pandas as pd
+from pathlib import Path
+from datetime import datetime
 
 mp_pose = mp.solutions.pose
 mp_drawing = mp.solutions.drawing_utils
@@ -46,13 +49,17 @@ def average_angles(angles):
     return sum(valid) / len(valid)
 
 
-def draw_dashboard(frame, counter, stage, angle, fps, full_body):
+def draw_dashboard(frame, counter, stage, angle, fps, full_body, elapsed):
     height, width = frame.shape[:2]
 
     panel = frame.copy()
 
-    cv2.rectangle(panel, (15, 15), (430, 390), (20, 25, 35), -1)
+    cv2.rectangle(panel, (15, 15), (430, 470), (20, 25, 35), -1)
     frame = cv2.addWeighted(panel, 0.82, frame, 0.18, 0)
+
+    minutes = int(elapsed // 60)
+    seconds = int(elapsed % 60)
+    timer_text = f"{minutes:02d}:{seconds:02d}"
 
     cv2.putText(frame, "VISIONFIT AI", (40, 55),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
@@ -76,11 +83,19 @@ def draw_dashboard(frame, counter, stage, angle, fps, full_body):
     cv2.putText(frame, stage.upper(), (40, 345),
                 cv2.FONT_HERSHEY_SIMPLEX, 1.0, stage_color, 2)
 
+    cv2.line(frame, (40, 370), (400, 370), (80, 90, 105), 1)
+
+    cv2.putText(frame, "WORKOUT DURATION", (40, 405),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.48, (190, 190, 190), 1)
+
+    cv2.putText(frame, timer_text, (40, 450),
+                cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 220, 160), 2)
+
     if angle is not None:
-        cv2.putText(frame, f"KNEE ANGLE: {angle:.1f} deg", (40, 435),
+        cv2.putText(frame, f"KNEE ANGLE: {angle:.1f} deg", (40, 515),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.65, (255, 255, 255), 2)
 
-        bar_x, bar_y = 40, 455
+        bar_x, bar_y = 40, 535
         bar_width, bar_height = 360, 15
 
         cv2.rectangle(frame, (bar_x, bar_y),
@@ -93,7 +108,7 @@ def draw_dashboard(frame, counter, stage, angle, fps, full_body):
                       (bar_x + progress, bar_y + bar_height),
                       stage_color, -1)
     else:
-        cv2.putText(frame, "KNEE ANGLE: --", (40, 435),
+        cv2.putText(frame, "KNEE ANGLE: --", (40, 515),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.65, (180, 180, 180), 2)
 
     status_text = "FULL BODY DETECTED" if full_body else "ADJUST CAMERA POSITION"
@@ -137,6 +152,7 @@ counter = 0
 stage = "up"
 angle_history = deque(maxlen=5)
 
+start_time = time.time()
 previous_time = time.time()
 
 with mp_pose.Pose(
@@ -204,7 +220,6 @@ with mp_pose.Pose(
 
             if knee_angle is not None:
                 angle_history.append(knee_angle)
-
                 smooth_angle = sum(angle_history) / len(angle_history)
 
                 if smooth_angle < 120:
@@ -218,6 +233,7 @@ with mp_pose.Pose(
 
         current_time = time.time()
         fps = 1 / max(current_time - previous_time, 0.001)
+        elapsed = current_time - start_time
         previous_time = current_time
 
         frame = draw_dashboard(
@@ -226,7 +242,8 @@ with mp_pose.Pose(
             stage,
             knee_angle,
             fps,
-            full_body
+            full_body,
+            elapsed
         )
 
         cv2.imshow(window_name, frame)
@@ -234,5 +251,96 @@ with mp_pose.Pose(
         if cv2.waitKey(1) & 0xFF == ord("q"):
             break
 
+
 cap.release()
+
+end_time = time.time()
+total_seconds = int(end_time - start_time)
+
+minutes = total_seconds // 60
+seconds = total_seconds % 60
+
+average_reps = counter / (total_seconds / 60) if total_seconds > 0 else 0
+
+history_file = Path("workout_history.csv")
+
+session = pd.DataFrame([{
+    "date": datetime.now().strftime("%Y-%m-%d"),
+    "time": datetime.now().strftime("%H:%M:%S"),
+    "exercise": "Squat",
+    "repetitions": counter,
+    "duration_seconds": total_seconds,
+    "average_reps_per_minute": round(average_reps, 2)
+}])
+
+if history_file.exists():
+    session.to_csv(history_file, mode="a", header=False, index=False)
+else:
+    session.to_csv(history_file, index=False)
+
+print("Workout saved successfully!")
+
+summary = np.zeros((550, 900, 3), dtype=np.uint8)
+summary[:] = (25, 30, 40)
+
+cv2.putText(
+    summary, "VISIONFIT AI", (50, 65),
+    cv2.FONT_HERSHEY_SIMPLEX, 1.2, (255, 255, 255), 2
+)
+
+cv2.putText(
+    summary, "WORKOUT SESSION SUMMARY", (50, 115),
+    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 220, 160), 2
+)
+
+cv2.line(summary, (50, 145), (850, 145), (90, 100, 110), 2)
+
+cv2.putText(
+    summary, "TOTAL REPETITIONS", (70, 215),
+    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (180, 190, 200), 2
+)
+
+cv2.putText(
+    summary, str(counter), (70, 290),
+    cv2.FONT_HERSHEY_SIMPLEX, 2.0, (0, 220, 160), 4
+)
+
+cv2.putText(
+    summary, "WORKOUT DURATION", (480, 215),
+    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (180, 190, 200), 2
+)
+
+cv2.putText(
+    summary, f"{minutes:02d}:{seconds:02d}", (480, 290),
+    cv2.FONT_HERSHEY_SIMPLEX, 1.8, (255, 255, 255), 3
+)
+
+cv2.line(summary, (50, 340), (850, 340), (90, 100, 110), 2)
+
+cv2.putText(
+    summary, "AVERAGE REPS PER MINUTE", (70, 405),
+    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (180, 190, 200), 2
+)
+
+cv2.putText(
+    summary, f"{average_reps:.1f}", (70, 475),
+    cv2.FONT_HERSHEY_SIMPLEX, 1.5, (0, 220, 160), 3
+)
+
+cv2.putText(
+    summary, "Great work! Keep training.", (480, 435),
+    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2
+)
+
+cv2.putText(
+    summary, "Press any key to close", (480, 480),
+    cv2.FONT_HERSHEY_SIMPLEX, 0.55, (180, 190, 200), 1
+)
+
+cv2.imshow("VisionFit AI - Workout Summary", summary)
+cv2.waitKey(0)
 cv2.destroyAllWindows()
+
+print("Total repetitions:", counter)
+print("Workout duration:", total_seconds, "seconds")
+print("Average reps per minute:", round(average_reps, 2))
