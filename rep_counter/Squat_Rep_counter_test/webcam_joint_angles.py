@@ -2,20 +2,20 @@
 import cv2
 import mediapipe as mp
 import numpy as np
+from collections import deque
 import time
 import pandas as pd
 from pathlib import Path
 from datetime import datetime
-from rep_counter.squat_counter import SquatCounter
 
 mp_pose = mp.solutions.pose
 mp_drawing = mp.solutions.drawing_utils
 
 
 def calculate_angle(a, b, c):
-    a = np.array(a, dtype=float)
-    b = np.array(b, dtype=float)
-    c = np.array(c, dtype=float)
+    a = np.array(a)
+    b = np.array(b)
+    c = np.array(c)
 
     ba = a - b
     bc = c - b
@@ -31,42 +31,22 @@ def calculate_angle(a, b, c):
     return np.degrees(np.arccos(cosine))
 
 
-def get_best_knee_angle(world_landmarks):
-    left_ids = [23, 25, 27]
-    right_ids = [24, 26, 28]
+def get_point(landmarks, index):
+    landmark = landmarks[index]
 
-    def calculate_leg_angle(ids):
-        points = [world_landmarks[i] for i in ids]
-
-        visibility = min(point.visibility for point in points)
-
-        if visibility < 0.5:
-            return None, visibility
-
-        hip = [points[0].x, points[0].y, points[0].z]
-        knee = [points[1].x, points[1].y, points[1].z]
-        ankle = [points[2].x, points[2].y, points[2].z]
-
-        angle = calculate_angle(hip, knee, ankle)
-
-        return angle, visibility
-
-    left_angle, left_visibility = calculate_leg_angle(left_ids)
-    right_angle, right_visibility = calculate_leg_angle(right_ids)
-
-    candidates = [
-        (left_angle, left_visibility),
-        (right_angle, right_visibility)
-    ]
-
-    candidates = [
-        item for item in candidates if item[0] is not None
-    ]
-
-    if not candidates:
+    if landmark.visibility < 0.5:
         return None
 
-    return max(candidates, key=lambda item: item[1])[0]
+    return [landmark.x, landmark.y]
+
+
+def average_angles(angles):
+    valid = [angle for angle in angles if angle is not None]
+
+    if not valid:
+        return None
+
+    return sum(valid) / len(valid)
 
 
 def draw_dashboard(frame, counter, stage, angle, fps, full_body, elapsed):
@@ -157,7 +137,7 @@ cap.set(cv2.CAP_PROP_FPS, 30)
 
 if not cap.isOpened():
     print("Webcam not detected")
-    raise SystemExit
+    exit()
 
 window_name = "VisionFit AI - Fitness Dashboard"
 
@@ -168,89 +148,111 @@ cv2.setWindowProperty(
     cv2.WINDOW_FULLSCREEN
 )
 
-squat_counter = SquatCounter(
-    squat_threshold=120,
-    standing_threshold=155,
-    smoothing_frames=5
-)
-
 counter = 0
 stage = "up"
+angle_history = deque(maxlen=5)
 
 start_time = time.time()
 previous_time = time.time()
 
-try:
-    with mp_pose.Pose(
-        static_image_mode=False,
-        model_complexity=1,
-        min_detection_confidence=0.5,
-        min_tracking_confidence=0.5
-    ) as pose:
+with mp_pose.Pose(
+    static_image_mode=False,
+    model_complexity=1,
+    min_detection_confidence=0.5,
+    min_tracking_confidence=0.5
+) as pose:
 
-        while True:
-            success, frame = cap.read()
+    while True:
+        success, frame = cap.read()
 
-            if not success:
-                break
+        if not success:
+            break
 
-            frame = cv2.flip(frame, 1)
+        frame = cv2.flip(frame, 1)
 
-            rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            results = pose.process(rgb_frame)
+        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        results = pose.process(rgb_frame)
 
-            knee_angle = None
-            full_body = False
+        knee_angle = None
+        full_body = False
 
-            if results.pose_landmarks:
-                landmarks = results.pose_landmarks.landmark
+        if results.pose_landmarks:
+            landmarks = results.pose_landmarks.landmark
 
-                mp_drawing.draw_landmarks(
-                    frame,
-                    results.pose_landmarks,
-                    mp_pose.POSE_CONNECTIONS
-                )
-
-                required_joints = [11, 12, 23, 24, 25, 26, 27, 28]
-
-                full_body = all(
-                    landmarks[index].visibility > 0.5
-                    for index in required_joints
-                )
-
-            if results.pose_world_landmarks:
-                world_landmarks = results.pose_world_landmarks.landmark
-                knee_angle = get_best_knee_angle(world_landmarks)
-
-            rep_result = squat_counter.update(knee_angle)
-
-            counter = rep_result["count"]
-            stage = rep_result["stage"]
-            knee_angle = rep_result["angle"]
-
-            current_time = time.time()
-            fps = 1 / max(current_time - previous_time, 0.001)
-            elapsed = current_time - start_time
-            previous_time = current_time
-
-            frame = draw_dashboard(
+            mp_drawing.draw_landmarks(
                 frame,
-                counter,
-                stage,
-                knee_angle,
-                fps,
-                full_body,
-                elapsed
+                results.pose_landmarks,
+                mp_pose.POSE_CONNECTIONS
             )
 
-            cv2.imshow(window_name, frame)
+            required_joints = [11, 12, 23, 24, 25, 26, 27, 28]
 
-            if cv2.waitKey(1) & 0xFF == ord("q"):
-                break
+            full_body = all(
+                landmarks[index].visibility > 0.5
+                for index in required_joints
+            )
 
-finally:
-    cap.release()
-    cv2.destroyAllWindows()
+            left_hip = get_point(landmarks, 23)
+            left_knee = get_point(landmarks, 25)
+            left_ankle = get_point(landmarks, 27)
+
+            right_hip = get_point(landmarks, 24)
+            right_knee = get_point(landmarks, 26)
+            right_ankle = get_point(landmarks, 28)
+
+            left_angle = None
+            right_angle = None
+
+            if left_hip and left_knee and left_ankle:
+                left_angle = calculate_angle(
+                    left_hip, left_knee, left_ankle
+                )
+
+            if right_hip and right_knee and right_ankle:
+                right_angle = calculate_angle(
+                    right_hip, right_knee, right_ankle
+                )
+
+            knee_angle = average_angles([
+                left_angle,
+                right_angle
+            ])
+
+            if knee_angle is not None:
+                angle_history.append(knee_angle)
+                smooth_angle = sum(angle_history) / len(angle_history)
+
+                if smooth_angle < 120:
+                    stage = "down"
+
+                elif smooth_angle > 155 and stage == "down":
+                    stage = "up"
+                    counter += 1
+
+                knee_angle = smooth_angle
+
+        current_time = time.time()
+        fps = 1 / max(current_time - previous_time, 0.001)
+        elapsed = current_time - start_time
+        previous_time = current_time
+
+        frame = draw_dashboard(
+            frame,
+            counter,
+            stage,
+            knee_angle,
+            fps,
+            full_body,
+            elapsed
+        )
+
+        cv2.imshow(window_name, frame)
+
+        if cv2.waitKey(1) & 0xFF == ord("q"):
+            break
+
+
+cap.release()
 
 end_time = time.time()
 total_seconds = int(end_time - start_time)
