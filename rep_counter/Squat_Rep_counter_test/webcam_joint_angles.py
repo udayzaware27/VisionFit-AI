@@ -1,4 +1,12 @@
 
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 import cv2
 import mediapipe as mp
 import numpy as np
@@ -11,6 +19,7 @@ from datetime import datetime
 from rep_counter.squat_counter import SquatCounter
 from rep_counter.form_assessment.squat_depth import SquatDepthAssessor
 from rep_counter.form_assessment.torso_lean import TorsoLeanAssessor
+from rep_counter.result_schema import create_exercise_result
 
 
 mp_pose = mp.solutions.pose
@@ -33,7 +42,7 @@ def calculate_angle(a, b, c):
     cosine = np.dot(ba, bc) / denominator
     cosine = np.clip(cosine, -1.0, 1.0)
 
-    return np.degrees(np.arccos(cosine))
+    return float(np.degrees(np.arccos(cosine)))
 
 
 def get_point(landmarks, index):
@@ -79,7 +88,14 @@ def draw_dashboard(
 
     panel = frame.copy()
 
-    cv2.rectangle(panel, (15, 15), (430, 470), (20, 25, 35), -1)
+    cv2.rectangle(
+        panel,
+        (15, 15),
+        (430, 470),
+        (20, 25, 35),
+        -1
+    )
+
     frame = cv2.addWeighted(panel, 0.82, frame, 0.18, 0)
 
     minutes = int(elapsed // 60)
@@ -417,7 +433,46 @@ try:
                 latest_depth = depth_result["lowest_knee_angle"]
                 latest_lean = lean_result["maximum_torso_lean"]
 
+                depth_assessed = (
+                    latest_depth is not None
+                )
+
+                lean_assessed = (
+                    latest_lean is not None
+                )
+
+                exercise_result = create_exercise_result(
+                    exercise="squat",
+                    repetitions=counter,
+                    stage=stage,
+                    assessments={
+                        "depth": {
+                            "status": (
+                                "assessed"
+                                if depth_assessed
+                                else "unavailable"
+                            ),
+                            "lowest_knee_angle": latest_depth
+                        },
+                        "torso_lean": {
+                            "status": (
+                                "assessed"
+                                if lean_assessed
+                                else "unavailable"
+                            ),
+                            "maximum_torso_lean": latest_lean
+                        }
+                    },
+                    feedback=latest_feedback,
+                    confidence_status=(
+                        "normal"
+                        if depth_assessed and lean_assessed
+                        else "unavailable"
+                    )
+                )
+
                 print("\nCompleted squat:", counter)
+                print("Structured result:", exercise_result)
 
                 for message in latest_feedback:
                     print("Feedback:", message)
